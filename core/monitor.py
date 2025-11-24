@@ -4,6 +4,8 @@ import time
 from typing import List, Dict, Any
 from PySide6.QtCore import QObject, Signal
 
+from utils.history import add_history
+
 class SiteMonitor(QObject):
     status_updated = Signal(dict)
     site_error = Signal(dict)
@@ -81,6 +83,7 @@ class SiteMonitor(QObject):
             
             if response.status_code != 200:
                 self.site_error.emit(result)
+                add_history(site['url'], f"Status Code: {response.status_code}")
                 self.logger.warning(f"Site error: {site['name']} - {response.status_code}")
             
         except requests.exceptions.RequestException as e:
@@ -95,6 +98,7 @@ class SiteMonitor(QObject):
             }
             
             self.site_error.emit(result)
+            add_history(site['url'], str(e))
             self.logger.error(f"Site check failed: {site['name']} - {e}")
         
         self.current_status[site['name']] = result

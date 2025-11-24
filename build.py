@@ -22,7 +22,7 @@ terminate_process(EXE_NAME)
 
 # Command to build the executable
 build_command = [
-    "pyinstaller",
+    r".\venv\Scripts\pyinstaller.exe",
     "--onefile",
     "--windowed",
     "--add-data", "resources;resources",

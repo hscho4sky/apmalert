@@ -3,12 +3,15 @@ from PySide6.QtGui import QIcon, QPixmap, QPainter, QColor, QAction
 from PySide6.QtCore import QTimer
 import resources
 
+from ui.history_dialog import HistoryDialog
+
 class SystemTray(QSystemTrayIcon):
     def __init__(self, monitor, config, logger):
         super().__init__()
         self.monitor = monitor
         self.config = config
         self.logger = logger
+        self.history_dialog = None
         
         # 아이콘 설정
         self.setIcon(self.create_icon("green"))
@@ -57,6 +60,11 @@ class SystemTray(QSystemTrayIcon):
         site_action = QAction("사이트 관리", self)
         site_action.triggered.connect(self.show_site_manager)
         menu.addAction(site_action)
+
+        # 알림 이력
+        history_action = QAction("알림 이력", self)
+        history_action.triggered.connect(self.show_history)
+        menu.addAction(history_action)
         
         # 체크 간격 설정
         interval_action = QAction("체크 간격 설정", self)
@@ -76,7 +84,15 @@ class SystemTray(QSystemTrayIcon):
         menu.addAction(exit_action)
         
         self.setContextMenu(menu)
-    
+
+    def show_history(self):
+        """알림 이력 창을 표시합니다."""
+        if not self.history_dialog:
+            self.history_dialog = HistoryDialog()
+        self.history_dialog.populate_history()
+        self.history_dialog.show()
+        self.history_dialog.activateWindow()
+
     def on_status_updated(self, status):
         """상태 업데이트 처리"""
         if status['status'] == '정상':
